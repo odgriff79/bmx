@@ -299,21 +299,20 @@ void AVCWriterHelper::ProcessFrame(const unsigned char *data, uint32_t size)
     }
 
     uint8_t flags = 0x00;
-    // TODO: check if an open-GOP can be a random access point
     if (mEssenceParser.IsIDRFrame())
         flags |= 1 << 7; // random access bit
     if (mEssenceParser.FrameHasActiveSPS())
         flags |= 1 << 6; // sequence parameter set in stream
-    // TODO: determine prediction directions (which can also effect the key frame offset...)
     if (frame_type == I_FRAME)
         flags |= 0 << 4;
     else if (frame_type == P_FRAME)
-        flags |= 2 << 4; // naive setting - assume forward prediction
+        flags |= 2 << 4; // forward prediction
     else
-        flags |= 3 << 4; // naive setting - assume forward and backward prediction
-    // TODO: B and P picture reference/referenced cases
+        flags |= 3 << 4; // forward and backward prediction
     if (mEssenceParser.IsIDRFrame())
-        flags |= 1 << 2;
+        flags |= 1 << 2; // sync point
+    else if (frame_type == P_FRAME)
+        flags |= 1 << 2; // forward prediction change point
     if (frame_type == I_FRAME)
         flags |= 0;
     else if (frame_type == P_FRAME)
@@ -590,6 +589,8 @@ void AVCWriterHelper::PopDecodedFrame()
         IndexedFrame &indexed_frame = mIncompleteIndexedFrames.begin()->second;
         if (indexed_frame.frame_type == I_FRAME && indexed_frame.temporal_offset == 0)
             indexed_frame.flags |= 1 << 7; // random access bit
+        if (indexed_frame.frame_type == B_FRAME && indexed_frame.temporal_offset > 0)
+            indexed_frame.flags |= 1 << 2; // first B in pair — forward prediction change
 
         mCompleteIndexedFrames.push(indexed_frame);
         mIncompleteIndexedFrames.erase(mIncompleteIndexedFrames.begin());

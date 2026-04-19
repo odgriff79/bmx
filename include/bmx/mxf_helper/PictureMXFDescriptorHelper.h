@@ -124,6 +124,10 @@ public:
     int32_t GetAvidFirstFrameOffset();
     void SetFirstFrameOffset(int32_t offset);
 
+    void SetAvidDisplayGeometry(const unsigned char *data, uint16_t size);
+    void SetAvidCleanAperture(const unsigned char *data, uint16_t size);
+    void SetAvidProductionAperture(const unsigned char *data, uint16_t size);
+
 
     // value depends on flavour
     void SetCodingEquationsMod(mxfUL label);

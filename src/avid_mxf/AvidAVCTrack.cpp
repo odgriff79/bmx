@@ -146,9 +146,5 @@ void AvidAVCTrack::PostSampleWriting(Partition *partition)
     while (mWriterHelper.TakeCompleteIndexEntry(&position, &temporal_offset, &key_frame_offset, &flags, &frame_type))
         mIndexTable.UpdateIndexEntry(position, temporal_offset, key_frame_offset, flags);
 
-    // append final index entry providing the total size / end of last frame
-    mIndexTable.AddIndexEntry(mWriterHelper.GetFramePosition() + 1, 0, 0, 0x80, mContainerSize, true, false);
-
-
     AvidPictureTrack::PostSampleWriting(partition);
 }

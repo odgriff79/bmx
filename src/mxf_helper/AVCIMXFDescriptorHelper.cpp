@@ -295,7 +295,7 @@ FileDescriptor* AVCIMXFDescriptorHelper::CreateFileDescriptor(mxfpp::HeaderMetad
 
     if (mUseAVCSubDescriptor || (mFlavour & MXFDESC_AVID_FLAVOUR) || (mFlavour & MXFDESC_ARD_ZDF_HDF_PROFILE_FLAVOUR)) {
         mFileDescriptor = new CDCIEssenceDescriptor(header_metadata);
-        if (mUseAVCSubDescriptor || (mFlavour & MXFDESC_ARD_ZDF_HDF_PROFILE_FLAVOUR)) {
+        if (mUseAVCSubDescriptor || (mFlavour & MXFDESC_AVID_FLAVOUR) || (mFlavour & MXFDESC_ARD_ZDF_HDF_PROFILE_FLAVOUR)) {
             mAVCSubDescriptor = new AVCSubDescriptor(header_metadata);
             mFileDescriptor->appendSubDescriptors(mAVCSubDescriptor);
         }

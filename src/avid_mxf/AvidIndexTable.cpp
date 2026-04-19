@@ -186,9 +186,9 @@ void AvidIndexTable::WriteIndexSegmentArray(mxfpp::File *mxf_file, uint32_t begi
         AvidIndexEntry const& entry = mIndexEntries[pos + begin];
         unsigned char* bytes = index_segment.GetBytes() + pos * INDEX_ENTRY_SIZE;
 
-        mxf_set_int8(entry.temporal_offset * 2,  bytes + 0);    // temporal offset
-        mxf_set_int8(entry.key_frame_offset * 2, bytes + 1);    // key frame offset
-        mxf_set_uint8(entry.flags & 0x80,        bytes + 2);    // flags
+        mxf_set_int8(entry.temporal_offset,   bytes + 0);
+        mxf_set_int8(entry.key_frame_offset, bytes + 1);
+        mxf_set_uint8(entry.flags,           bytes + 2);
         mxf_set_int64(entry.stream_offset,       bytes + 3);    // stream offset
     }
 

@@ -636,6 +636,33 @@ void PictureMXFDescriptorHelper::SetFirstFrameOffset(int32_t offset)
     return mFileDescriptor->setInt32Item(&MXF_ITEM_K(GenericPictureEssenceDescriptor, FirstFrameOffset), offset);
 }
 
+void PictureMXFDescriptorHelper::SetAvidDisplayGeometry(const unsigned char *data, uint16_t size)
+{
+    BMX_ASSERT(mFileDescriptor);
+    mxfpp::ByteArray value;
+    value.data = const_cast<uint8_t*>(data);
+    value.length = size;
+    mFileDescriptor->setRawBytesItem(&MXF_ITEM_K(GenericPictureEssenceDescriptor, AvidDisplayGeometry), value);
+}
+
+void PictureMXFDescriptorHelper::SetAvidCleanAperture(const unsigned char *data, uint16_t size)
+{
+    BMX_ASSERT(mFileDescriptor);
+    mxfpp::ByteArray value;
+    value.data = const_cast<uint8_t*>(data);
+    value.length = size;
+    mFileDescriptor->setRawBytesItem(&MXF_ITEM_K(GenericPictureEssenceDescriptor, AvidCleanAperture), value);
+}
+
+void PictureMXFDescriptorHelper::SetAvidProductionAperture(const unsigned char *data, uint16_t size)
+{
+    BMX_ASSERT(mFileDescriptor);
+    mxfpp::ByteArray value;
+    value.data = const_cast<uint8_t*>(data);
+    value.length = size;
+    mFileDescriptor->setRawBytesItem(&MXF_ITEM_K(GenericPictureEssenceDescriptor, AvidProductionAperture), value);
+}
+
 mxfUL PictureMXFDescriptorHelper::ChooseEssenceContainerUL() const
 {
     // implemented by child classes only

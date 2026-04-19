@@ -664,6 +664,13 @@ bool bmx::parse_avid_import_name(const char *import_name, URI *uri)
         uri->SetWindowsNameConvert(true);
         return uri->ParseFilename(import_name);
     }
+    else if ((import_name[0] == '/' && import_name[1] == '/' && import_name[2] != '/') ||
+             (import_name[0] == '\\' && import_name[1] == '\\'))
+    {
+        // UNC path — uriWindowsFilenameToUriStringA sets the host component correctly
+        uri->SetWindowsNameConvert(true);
+        return uri->ParseFilename(import_name);
+    }
     else if (import_name[0] == '/')
     {
         uri->SetWindowsNameConvert(false);

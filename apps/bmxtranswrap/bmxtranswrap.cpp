@@ -57,6 +57,7 @@
 #include <bmx/essence_parser/SoundConversion.h>
 #include <bmx/essence_parser/MPEG2AspectRatioFilter.h>
 #include <bmx/mxf_helper/RDD36MXFDescriptorHelper.h>
+#include <bmx/mxf_helper/VC3MXFDescriptorHelper.h>
 #include <bmx/clip_writer/ClipWriter.h>
 #include <bmx/as02/AS02PictureTrack.h>
 #include <bmx/wave/WaveFileIO.h>
@@ -3564,6 +3565,24 @@ int main(int argc, const char** argv)
                 // Map generic MPEG video to D-10 if the --assume-d10-* options were used
                 EssenceType input_essence_type = process_assumed_essence_type(input_track_info, assume_d10_essence_type);
 
+                // Reclassify AVCI as AVC Long-GOP for Avid import
+                // DISABLED for v6 test — isolating Source Path from codec ID
+                // if (clip_type == CW_AVID_CLIP_TYPE && import_name &&
+                //     (input_essence_type == AVCI200_1080I ||
+                //      input_essence_type == AVCI200_1080P ||
+                //      input_essence_type == AVCI200_720P ||
+                //      input_essence_type == AVCI100_1080I ||
+                //      input_essence_type == AVCI100_1080P ||
+                //      input_essence_type == AVCI100_720P ||
+                //      input_essence_type == AVCI50_1080I ||
+                //      input_essence_type == AVCI50_1080P ||
+                //      input_essence_type == AVCI50_720P))
+                // {
+                //     log_info("Reclassifying '%s' as AVC_HIGH for Avid import\n",
+                //              essence_type_to_string(input_essence_type));
+                //     input_essence_type = AVC_HIGH;
+                // }
+
                 TrackMapper::OutputTrackMap track_map;
                 track_map.essence_type = input_essence_type;
                 track_map.data_def     = input_track_info->data_def;
@@ -3815,8 +3834,22 @@ int main(int argc, const char** argv)
                     avid_clip->SetGrowingDuration(avid_gf_duration);
             }
 
-            if (!clip_name)
-                avid_clip->SetClipName(complete_output_name);
+            if (!clip_name) {
+                if (import_name) {
+                    URI import_uri;
+                    if (parse_avid_import_name(import_name, &import_uri)) {
+                        string segment = import_uri.GetLastSegment();
+                        size_t dot_pos = segment.rfind('.');
+                        if (dot_pos != string::npos)
+                            segment = segment.substr(0, dot_pos);
+                        avid_clip->SetClipName(segment);
+                    } else {
+                        avid_clip->SetClipName(complete_output_name);
+                    }
+                } else {
+                    avid_clip->SetClipName(complete_output_name);
+                }
+            }
 
             if (project_name)
                 avid_clip->SetProjectName(project_name);
@@ -4323,6 +4356,15 @@ int main(int argc, const char** argv)
                     if (afd)
                         clip_track->SetAFD(afd);
                     break;
+                case VC3_DNXHR_444:
+                case VC3_DNXHR_HQX:
+                case VC3_DNXHR_HQ:
+                case VC3_DNXHR_SQ:
+                case VC3_DNXHR_LB:
+                    if (afd)
+                        clip_track->SetAFD(afd);
+                    clip_track->SetComponentDepth(input_picture_info->component_depth);
+                    break;
                 case WAVE_PCM:
                     clip_track->SetSamplingRate(output_sound_info->sampling_rate);
                     clip_track->SetQuantizationBits(output_sound_info->bits_per_sample);
@@ -4457,6 +4499,14 @@ int main(int argc, const char** argv)
                 if (rdd36_helper) {
                     if (BMX_OPT_PROP_IS_SET(user_rdd36_opaque))
                         rdd36_helper->SetIsOpaque(user_rdd36_opaque);
+                }
+
+                VC3MXFDescriptorHelper *vc3_helper = dynamic_cast<VC3MXFDescriptorHelper*>(pict_helper);
+                if (vc3_helper) {
+                    if (input_picture_info->display_width > 0)
+                        vc3_helper->SetFrameWidth(input_picture_info->display_width);
+                    if (input_picture_info->display_height > 0)
+                        vc3_helper->SetFrameHeight(input_picture_info->display_height);
                 }
             } else if (sound_helper) {
                 if (BMX_OPT_PROP_IS_SET(user_ref_image_edit_rate))
